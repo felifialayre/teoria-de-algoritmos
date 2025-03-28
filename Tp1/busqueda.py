@@ -22,26 +22,18 @@ def buscando_rata(TE, S):
 			return []
 	return resultado
 
-
-
-
- 
- 
- 
- 
- 
-
-"""            if si >= TE[i][0] - TE[i][1]: #transaccion compatible
-					resultado.append((si,TE[i]))
-					asignados.add(TE[i])
-					colocado = True
-    
-            i += 1
+def recibe_formatea(ruta):
+    archivo = open(ruta, "r")
+    longitud = archivo.readline()
+    TE = []
+    S = []
+    for i in range(longitud):
+        linea = archivo.readline().split(",")
+        tupla = (int(linea[0], int(linea[1])))
+        TE.append(tupla)
         
-        if not colocado:
-            return []
+    for i in range(longitud):
+        linea = archivo.readline()
+        S.append((int(linea)))
+    return TE, S
 
-	if len(resultado) != len(S):
-		return []
-	return resultado
- """
