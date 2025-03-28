@@ -26,10 +26,10 @@ class Busqueda:
 				if TE[i] not in asignados: 
 					if si > TE[i][0] + TE[i][1]: #la transaccion no puede ser asignada
 						return []
-				if si >= TE[i][0] - TE[i][1]: #transaccion compatible
-					resultado.append((si,TE[i]))
-					asignados.add(TE[i])
-					colocado = True
+					if si >= TE[i][0] - TE[i][1]: #transaccion compatible
+						resultado.append((si,TE[i]))
+						asignados.add(TE[i])
+						colocado = True
 				i += 1
 	
 			if not colocado:
