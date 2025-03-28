@@ -1,12 +1,13 @@
-import busqueda
+from busqueda import Busqueda
 import sys
 
 def main():
     if len(sys.argv) < 2:
         print("Error")
         return
-    TE, S = busqueda.recibe_formatea(sys.argv[1])
-    resultado = busqueda.buscando_rata(TE, S)
+
+    instancia = Busqueda(sys.argv[1])
+    resultado = instancia.buscar_rata()
     
     if resultado != []:
         for i in range (len(resultado)):
