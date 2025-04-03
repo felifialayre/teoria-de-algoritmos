@@ -17,6 +17,7 @@ class BusquedaTest(unittest.TestCase):
         resultado_real = busqueda.buscar_rata()
         resultado_esperado = self.__formatear_resultados(ruta_resultados)
         self.assertEqual(resultado_real, resultado_esperado)
+        print("Test " + ruta_datos + " completado\n")
     
     def test_5_es(self):
         self.archivos_testear("data/5-es.txt", "data/5-es-resultado.txt")
