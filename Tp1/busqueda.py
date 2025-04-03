@@ -14,7 +14,14 @@ class Busqueda:
 
 	def __buscando_rata(self, TE, S):
 		TE = sorted(TE, key = lambda te: te[0] + te[1], reverse = False) #0(n*logn) ordenado por tiempo de fin
-		asignados = set()
+		apariciones = {}
+
+		for intervalo in TE:
+			if intervalo in apariciones:
+				apariciones[intervalo]+=1
+			else:
+				apariciones[intervalo] = 1	
+
 		resultado = []
 
 		for si in S: #0(n^2)
@@ -23,18 +30,18 @@ class Busqueda:
 
 			while not colocado and i < len(TE): #0(n)
 
-				if TE[i] not in asignados:
+				if apariciones[TE[i]] > 0:
 					if si > TE[i][0] + TE[i][1]: #la transaccion no puede ser asignada
 						return []
 					if si >= TE[i][0] - TE[i][1]: #transaccion compatible
 						resultado.append((si,TE[i]))
-						asignados.add(TE[i])
+						apariciones[TE[i]]-=1
 						colocado = True
 				i += 1
 
 			if not colocado:
 				return []
-		return resultado
+		return resultado	
 
 	def __recibe_formatea(self):
 		with open(self.ruta, "r") as archivo:
