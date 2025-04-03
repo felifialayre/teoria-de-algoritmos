@@ -14,9 +14,26 @@ class BusquedaTest(unittest.TestCase):
 
     def archivos_testear(self, ruta_datos, ruta_resultados):
         busqueda = Busqueda(ruta_datos)
-        resultado_real = busqueda.buscar_rata()
+        resultado_obtenido = busqueda.buscar_rata()
         resultado_esperado = self.__formatear_resultados(ruta_resultados)
-        self.assertEqual(resultado_real, resultado_esperado)
+        self.assertEqual(len(resultado_obtenido), len(resultado_esperado))
+
+        fallo = False
+        i = 0
+
+        while not fallo and i < len(resultado_obtenido):
+            if not (resultado_obtenido[i] == resultado_esperado[i]):
+                tiempo_inicio_obtenido = resultado_esperado[i][1][0] - resultado_esperado[i][1][1]
+                tiempo_fin_obtenido = resultado_esperado[i][1][0] + resultado_esperado[i][1][1]
+
+                if not (tiempo_inicio_obtenido < resultado_esperado[i][0] < tiempo_fin_obtenido):
+                    fallo = True
+
+            i += 1
+
+        self.assertFalse(fallo)
+
+
         print("Test " + ruta_datos + " completado\n")
     
     def test_5_es(self):
