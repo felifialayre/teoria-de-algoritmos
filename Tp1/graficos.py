@@ -43,9 +43,9 @@ def time_algorithm(algorithm, sizes, get_args):
 
 
 def experimento_peor_caso_anda():
-    busqueda = Busqueda("no_me_importa.txt")
+    busqueda = Busqueda()
 
-    x = np.linspace(100, 50000, 500).astype(int)
+    x = np.linspace(100, 5000, 100).astype(int)
     results = time_algorithm(busqueda.buscando_rata, x, lambda s: generar_set_peor_caso_anda(s))
 
     f_n2 = lambda y, c1, c2: c1 * y ** 2 + c2

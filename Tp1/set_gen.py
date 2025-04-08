@@ -16,7 +16,7 @@ def generar_set_peor_caso_no_anda(n, seed=None):
         TE.append((t,e))
 
     TE.append((1,1))
-    sospechoso.append(10000)
+    sospechoso.append(10000000)
     sospechoso.sort()
     return TE, sospechoso
 
@@ -73,8 +73,6 @@ def generar_set_peor_caso_anda(n, seed=None):
 
     sospechoso.sort()
     return TE, sospechoso
-
-
 
 def generar_set_mejor_caso_no_anda(n, seed=None): 
     if seed is not None:
@@ -165,5 +163,3 @@ def generar_set_es_culpable_promedio(n, seed=None):
 
     sospechoso.sort()
     return TE, sospechoso
-
-

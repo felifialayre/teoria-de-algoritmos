@@ -13,8 +13,8 @@ class BusquedaTest(unittest.TestCase):
             return resultado
 
     def archivos_testear(self, ruta_datos, ruta_resultados):
-        busqueda = Busqueda(ruta_datos)
-        resultado_obtenido = busqueda.buscar_rata()
+        busqueda = Busqueda()
+        resultado_obtenido = busqueda.buscar_rata(ruta_datos)
         resultado_esperado = self.__formatear_resultados(ruta_resultados)
         self.assertEqual(len(resultado_obtenido), len(resultado_esperado))
 

@@ -1,16 +1,7 @@
 class Busqueda:
-
-	"""Clase que representa la búsqueda del traidor en la mafia esta rara
-	
-		Atributos: 
-  		-ruta(str): Ruta del archivo a leer
-	"""
-	def __init__(self, ruta):	
-		self.ruta = ruta
-        
-	def buscar_rata(self):
-		TE, S = self.__recibe_formatea()
-		return self.__buscando_rata(TE, S)
+	def buscar_rata(self, ruta):
+		TE, S = self.__recibe_formatea(ruta)
+		return self.buscando_rata(TE, S)
 
 	def buscando_rata(self, TE, S):
 		TE = sorted(TE, key = lambda te: te[0] + te[1], reverse = False) #0(n*logn) ordenado por tiempo de fin
@@ -43,8 +34,8 @@ class Busqueda:
 				return []
 		return resultado	
 
-	def __recibe_formatea(self):
-		with open(self.ruta, "r") as archivo:
+	def __recibe_formatea(self, ruta):
+		with open(ruta, "r") as archivo:
 			longitud = int(archivo.readline())
 			TE = []
 			S = []

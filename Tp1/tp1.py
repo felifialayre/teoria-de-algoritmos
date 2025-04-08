@@ -6,8 +6,8 @@ def main():
         print("Error")
         return
 
-    instancia = Busqueda(sys.argv[1])
-    resultado = instancia.buscar_rata()
+    instancia = Busqueda()
+    resultado = instancia.buscar_rata(sys.argv[1])
     
     if resultado:
         for i in range (len(resultado)):
