@@ -12,7 +12,7 @@ class Busqueda:
 		TE, S = self.__recibe_formatea()
 		return self.__buscando_rata(TE, S)
 
-	def __buscando_rata(self, TE, S):
+	def buscando_rata(self, TE, S):
 		TE = sorted(TE, key = lambda te: te[0] + te[1], reverse = False) #0(n*logn) ordenado por tiempo de fin
 		apariciones = {}
 

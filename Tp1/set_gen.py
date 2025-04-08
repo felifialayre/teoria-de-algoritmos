@@ -1,4 +1,6 @@
-def generar_set_peor_caso_no_anda(n, seed=None): 
+import random
+
+def generar_set_peor_caso_no_anda(n, seed=None):
     if seed is not None:
         random.seed(seed)
 
@@ -60,17 +62,18 @@ def generar_set_peor_caso_anda(n, seed=None):
 
     TE = []
     sospechoso = []
+    for i in range(n):
+        t = n * 100
+        e = n * 10 + i * 10
+        TE.append((t, e))
 
     for i in range(n):
-        e = 10 * (n + i)
-        t = 100 * n - e
-        s = t - e
-
+        s = TE[i][0] - TE[i][1]
         sospechoso.append(s)
-        TE.append((t,e))
 
     sospechoso.sort()
     return TE, sospechoso
+
 
 
 def generar_set_mejor_caso_no_anda(n, seed=None): 
