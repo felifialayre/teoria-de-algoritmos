@@ -1,9 +1,10 @@
+import sys
 from concurrent.futures import ProcessPoolExecutor, as_completed
 import time
 import os
 import matplotlib.pyplot as plt
 import numpy as np
-from set_gen import generar_set_peor_caso_anda
+from set_gen import SetGen
 from busqueda import Busqueda
 from scipy.optimize import curve_fit
 
@@ -16,6 +17,19 @@ RUNS_PER_SIZE = 10
 # de ejecución, o None para usar todos los procesadores disponibles. Si se usan
 # varios procesos, tener cuidado con el uso de memoria del sistema.
 MAX_WORKERS = max(1, (os.cpu_count() or 0) // 4)
+
+set_gen = SetGen()
+
+# Definir funciones globales para generar argumentos
+def args_peor_caso_anda(n): return set_gen.generar_set_peor_caso_anda(n)
+def args_peor_caso_no_anda(n): return set_gen.generar_set_peor_caso_no_anda(n)
+def args_mejor_caso_anda(n): return set_gen.generar_set_mejor_caso_anda(n)
+def args_mejor_caso_no_anda(n): return set_gen.generar_set_mejor_caso_no_anda(n)
+def args_tini_iguales(n): return set_gen.generar_set_tini_iguales(n)
+def args_tfin_iguales(n): return set_gen.generar_set_tfin_iguales(n)
+def args_intervalos_iguales(n): return set_gen.generar_set_intervalos_iguales(n)
+def args_random(n): return set_gen.generar_set_random(n)
+def args_es_culpable_prom(n): return set_gen.generar_set_es_culpable_promedio(n)
 
 def _time_run(algorithm, *args):
     start = time.time()
@@ -42,39 +56,79 @@ def time_algorithm(algorithm, sizes, get_args):
     return {s: t / RUNS_PER_SIZE for s, t in total_times.items()}
 
 
-def experimento_peor_caso_anda():
+def graficar(caso):
     busqueda = Busqueda()
 
-    x = np.linspace(100, 5000, 100).astype(int)
-    results = time_algorithm(busqueda.buscando_rata, x, lambda s: generar_set_peor_caso_anda(s))
+    x = np.linspace(100, 10000, 50).astype(int)
+
+    # Elegir función de generación de argumentos
+    generadores = {
+        0: args_peor_caso_anda,
+        1: args_peor_caso_no_anda,
+        2: args_mejor_caso_anda,
+        3: args_mejor_caso_no_anda,
+        4: args_tini_iguales,
+        5: args_tfin_iguales,
+        6: args_intervalos_iguales,
+        7: args_random,
+        8: args_es_culpable_prom,
+    }
+
+    if caso not in generadores:
+        print("Caso inválido.")
+        return
+
+    get_args = generadores[caso]
+    results = time_algorithm(busqueda.buscando_rata, x, get_args)
 
     f_n2 = lambda y, c1, c2: c1 * y ** 2 + c2
     c_n2, _ = curve_fit(f_n2, x, [results[n] for n in x])
+
+
 
     ax: plt.Axes
     fig, ax = plt.subplots()
     ax.plot(x, [results[n] for n in x], label="Medición")
     ax.plot(x, [f_n2(n, c_n2[0], c_n2[1]) for n in x], 'g--', label="Ajuste $n^2$")
+
+    if caso == 3:
+        f_nlogn = lambda x, c1, c2: c1 * x * np.log(x) + c2
+        c_nlogn, _ = curve_fit(f_nlogn, x, [results[n] for n in x])
+        ax.plot(x, [f_nlogn(n, c_nlogn[0], c_nlogn[1]) for n in x], 'r--', label="Ajuste $nlog(n)$")
+
     ax.set_title('Tiempo de ejecución de rata')
     ax.set_xlabel('Tamaño del array')
     ax.set_ylabel('Tiempo de ejecución (s)')
     ax.legend()
     plt.show()
 
-    errors_n2 = [np.abs(c_n2[0] * n ** 2 + c_n2[1] - results[n]) for n in x]
+    with open("coeficientes.txt", "a") as archivo_coeficientes:
+        archivo_coeficientes.write(f"a: {c_n2[0]}, b: {c_n2[1]}, caso: {caso} \n")
 
-    print(f"Error cuadrático total para n^2: {np.sum(np.power(errors_n2, 2))}")
+    errors_n2 = [np.abs(c_n2[0] * n ** 2 + c_n2[1] - results[n]) for n in x]
 
     ax: plt.Axes
     fig, ax = plt.subplots()
-    ax.plot(x, errors_n2, label="Ajuste $n^2$")
+    ax.plot(x, errors_n2, label="Error de ajuste $n^2$")
+
+    if caso == 3:
+        errors_nlogn = [np.abs(c_nlogn[0] * n * np.log(n) + c_nlogn[1] - results[n]) for n in x]
+        ax.plot(x, errors_nlogn, label="Error de ajuste $nlogn$")
+
     ax.set_title('Error de ajuste')
     ax.set_xlabel('Tamaño del array')
     ax.set_ylabel('Error absoluto (s)')
     ax.legend()
     plt.show()
 
+def main():
+    if len(sys.argv) < 2:
+        print("Error")
+        return
+
+    graficar(int(sys.argv[1]))
+
 
 if __name__ == "__main__":
-    experimento_peor_caso_anda()
+    main()
 

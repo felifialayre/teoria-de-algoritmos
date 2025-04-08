@@ -7,6 +7,7 @@ class SetGen:
 
         TE = []
         sospechoso = []
+
         for i in range(n):
             t = n * 100
             e = n * 10 + i * 10
@@ -26,16 +27,17 @@ class SetGen:
         TE = []
         sospechoso = []
 
-        for i in range(n-1):
-            e = 10 * (n + i)
-            t = 100 * n - e
-            s = t - e
+        for i in range(n - 1):
+            t = n * 100
+            e = n * 10 + i * 10
+            TE.append((t, e))
 
+        for i in range(n - 1):
+            s = TE[i][0] - TE[i][1]
             sospechoso.append(s)
-            TE.append((t,e))
 
-        TE.append((1,1))
-        sospechoso.append(10000000)
+        TE.append((10000000, 0))
+        sospechoso.append(10000001)
         sospechoso.sort()
         return TE, sospechoso
 
