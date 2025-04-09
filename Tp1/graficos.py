@@ -91,7 +91,7 @@ def graficar(caso):
     ax.plot(x, [results[n] for n in x], label="Medición")
     ax.plot(x, [f_n2(n, c_n2[0], c_n2[1]) for n in x], 'g--', label="Ajuste $n^2$")
 
-    if caso == 3:
+    if caso == 3 or caso == 6 or caso == 7:
         f_nlogn = lambda x, c1, c2: c1 * x * np.log(x) + c2
         c_nlogn, _ = curve_fit(f_nlogn, x, [results[n] for n in x])
         ax.plot(x, [f_nlogn(n, c_nlogn[0], c_nlogn[1]) for n in x], 'r--', label="Ajuste $nlog(n)$")
@@ -111,7 +111,7 @@ def graficar(caso):
     fig, ax = plt.subplots()
     ax.plot(x, errors_n2, label="Error de ajuste $n^2$")
 
-    if caso == 3:
+    if caso == 3 or caso == 6 or caso == 7:
         errors_nlogn = [np.abs(c_nlogn[0] * n * np.log(n) + c_nlogn[1] - results[n]) for n in x]
         ax.plot(x, errors_nlogn, label="Error de ajuste $nlogn$")
 
