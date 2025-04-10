@@ -59,7 +59,7 @@ def time_algorithm(algorithm, sizes, get_args):
 def graficar(caso):
     busqueda = Busqueda()
 
-    x = np.linspace(100, 10000, 50).astype(int)
+    x = np.linspace(100, 30000, 80).astype(int)
 
     # Elegir función de generación de argumentos
     generadores = {
@@ -92,6 +92,10 @@ def graficar(caso):
     ax.plot(x, [f_n2(n, c_n2[0], c_n2[1]) for n in x], 'g--', label="Ajuste $n^2$")
 
     if caso == 3 or caso == 6 or caso == 7:
+        if caso == 6:
+            f_n = lambda x, c1, c2: c1 * x + c2
+            c_n, _ = curve_fit(f_n, x, [results[n] for n in x])
+            ax.plot(x, [f_n(n, c_n[0], c_n[1]) for n in x], 'y--', label="Ajuste $n$")
         f_nlogn = lambda x, c1, c2: c1 * x * np.log(x) + c2
         c_nlogn, _ = curve_fit(f_nlogn, x, [results[n] for n in x])
         ax.plot(x, [f_nlogn(n, c_nlogn[0], c_nlogn[1]) for n in x], 'r--', label="Ajuste $nlog(n)$")
@@ -112,6 +116,9 @@ def graficar(caso):
     ax.plot(x, errors_n2, label="Error de ajuste $n^2$")
 
     if caso == 3 or caso == 6 or caso == 7:
+        if caso == 6:
+            errors_n = [np.abs(c_n[0] * n + c_n[1] - results[n]) for n in x]
+            ax.plot(x, errors_n, label="Error de ajuste $n$")
         errors_nlogn = [np.abs(c_nlogn[0] * n * np.log(n) + c_nlogn[1] - results[n]) for n in x]
         ax.plot(x, errors_nlogn, label="Error de ajuste $nlogn$")
 
