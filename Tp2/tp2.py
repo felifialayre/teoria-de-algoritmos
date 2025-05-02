@@ -8,11 +8,9 @@ def main():
 
     instancia = Descifrado()
     ruta = sys.argv[1]
-    instancia.set_diccionario(ruta)
-
-    for linea in sys.stdin:
-        linea = linea.strip()
-        resultado = instancia.descifrar(linea)
+    lineas = sys.stdin
+    resultados = instancia.descifrar_textos(lineas ,ruta)
+    for resultado in resultados:
         print(resultado)
 
 

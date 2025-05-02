@@ -1,12 +1,15 @@
-class Descifrado:
-    def __init__(self):
-        self.palabras = []
+class Descifrado:        
+    def descifrar_textos(self, lineas, ruta):
+        resultados = []
+        palabras = self.__formatear(ruta)
+        for linea in lineas:
+            linea = linea.strip()
+            resultados.append(self.__descifrar_texto(linea, palabras))
+        return resultados
+            
 
-    def set_diccionario(self, ruta):
-        self.palabras = self.formatear(ruta)
-
-    def descifrar(self, texto):
-        resultado_lista = self.__descifrar(texto, self.palabras)
+    def __descifrar_texto(self, texto, palabras):
+        resultado_lista = self.__descifrar(texto, palabras)
 
         if resultado_lista:
             resultado_cadena =  " ".join(resultado_lista)
@@ -15,7 +18,7 @@ class Descifrado:
 
         return resultado_cadena
 
-    def formatear(self, ruta):
+    def __formatear(self, ruta):
         cadenas = []
 
         with open(ruta, "r") as archivo:
