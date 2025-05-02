@@ -1,5 +1,33 @@
 class Descifrado:
-    def descifrar(self, texto, palabras):
+    def __init__(self):
+        self.palabras = []
+
+    def set_diccionario(self, ruta):
+        self.palabras = self.formatear(ruta)
+
+    def descifrar(self, texto):
+        resultado_lista = self.__descifrar(texto, self.palabras)
+
+        if resultado_lista:
+            resultado_cadena =  " ".join(resultado_lista)
+        else:
+            resultado_cadena = "No es un mensaje"
+
+        return resultado_cadena
+
+    def formatear(self, ruta):
+        cadenas = []
+
+        with open(ruta, "r") as archivo:
+            cadena = archivo.readline()
+
+            while cadena:
+                cadenas.append(cadena.strip())
+                cadena = archivo.readline()
+
+        return cadenas
+
+    def __descifrar(self, texto, palabras):
         palabras_set = set(palabras) # O(n)
         max_len = max(len(p) for p in palabras) # O(n)
 
