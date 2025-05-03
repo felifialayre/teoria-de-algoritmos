@@ -31,10 +31,13 @@ class Descifrado:
         return cadenas
 
     def descifrar(self, texto, palabras):
-        if not palabras or not texto:
-            return []
-        palabras_set = set(palabras) # O(n)
-        max_len = max(len(p) for p in palabras) # O(n)
+        m = len(palabras)
+        palabras_set = set()
+        max_len = 0
+
+        for i in range(m): # O(m)
+            palabras_set.add(palabras[i])
+            max_len = max(max_len, len(palabras[i]))
 
         memoria = self.construir_memoria(texto, palabras_set, max_len)
 
@@ -62,7 +65,7 @@ class Descifrado:
         i = len(memoria) - 1
         ultimo_true = len(memoria) - 1
 
-        while i > 0: # O(n)
+        while i >= 0: # O(n)
             while not memoria[i]:
                 i -= 1
 

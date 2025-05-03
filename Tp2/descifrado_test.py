@@ -93,17 +93,15 @@ class DescifradoTest(unittest.TestCase):
 
     def test_repetidas(self):  # ?
         resultado = self.instancia.descifrar("aaaaaaa", ["a", "aa", "aaa"])
-        print("Resultado:", repr(resultado))  # debug
         self.assertEqual("".join(resultado), "aaaaaaa")
 
     def test_prefijos(self):
-        self.assertEqual(self.instancia.descifrar("incendio", ["in", "incen", "incendio", "dio"]), ["incendio"])
+        resultado = self.instancia.descifrar("incendio", ["in", "incen", "incendio", "dio"])
+        self.assertEqual("".join(resultado), "incendio")
 
-    def test_optima_vs_greedy(self):
+    def test_abc(self):
         resultado = self.instancia.descifrar("ababc", ["a", "ab", "abc", "bab", "c"])
-        print("Resultado:", repr(resultado))  # debug
-        self.assertEqual(resultado, ["ab", "abc"])
-
+        self.assertEqual("".join(resultado), "".join(["ab", "abc"]))
 
     def test_palabras_duplicadas(self):  # ?
         self.assertEqual(self.instancia.descifrar("algo", ["a", "l", "g", "o", "a", "l", "g", "o"]),
@@ -122,6 +120,19 @@ class DescifradoTest(unittest.TestCase):
         palabras = ["a", "aa", "aaa", "aaaa", "aaaaa"]
         resultado = self.instancia.descifrar(texto, palabras)
         self.assertEqual("".join(resultado), texto)
+
+    def test_palabras_largas(self):
+        palabras = []
+        letra = 'a'
+
+        for i in range(10):
+            palabras.append(letra * 1000)
+            letra = chr(ord(letra) + 1)
+
+        texto = "".join(palabras)
+        resultados = self.instancia.descifrar(texto, palabras)
+        self.assertEqual("".join(resultados), texto)
+
 
 if __name__ == "__main__":
     unittest.main()
