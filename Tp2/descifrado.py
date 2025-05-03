@@ -9,7 +9,7 @@ class Descifrado:
             
 
     def __descifrar_texto(self, texto, palabras):
-        resultado_lista = self.__descifrar(texto, palabras)
+        resultado_lista = self.descifrar(texto, palabras)
 
         if resultado_lista:
             resultado_cadena =  " ".join(resultado_lista)
@@ -30,7 +30,9 @@ class Descifrado:
 
         return cadenas
 
-    def __descifrar(self, texto, palabras):
+    def descifrar(self, texto, palabras):
+        if not palabras or not texto:
+            return []
         palabras_set = set(palabras) # O(n)
         max_len = max(len(p) for p in palabras) # O(n)
 

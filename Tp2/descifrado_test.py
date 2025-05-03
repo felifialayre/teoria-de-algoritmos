@@ -70,5 +70,58 @@ class DescifradoTest(unittest.TestCase):
     def test_5000_supergigante(self):
         self.archivo_testear("data/supergigante.txt", "data/5000_in.txt", "data/5000_supergigante_respuesta.txt")
 
+
+    #test nuestros
+
+    def test_texto_vacio(self):
+        self.assertEqual(self.instancia.descifrar("", ["algo"]), [])
+
+    def test_palabras_vacio(self):
+        self.assertEqual(self.instancia.descifrar("algo", []), [])
+
+    def test_texto_una_palabra(self):
+        self.assertEqual(self.instancia.descifrar("gato", ["gato"]), ["gato"])
+
+    def test_no_posible(self):
+        self.assertEqual(self.instancia.descifrar("gallina", ["gato", "perro"]), [])
+
+    def test_basico(self):
+        self.assertEqual(self.instancia.descifrar("perrocasagato", ["perro", "casa", "gato"]),["perro", "casa", "gato"])
+
+    def test_multiple_formas(self):
+        self.assertEqual(self.instancia.descifrar("patobaopato", ["pato", "bao"]), ["pato", "bao", "pato"])
+
+    def test_repetidas(self):  # ?
+        resultado = self.instancia.descifrar("aaaaaaa", ["a", "aa", "aaa"])
+        print("Resultado:", repr(resultado))  # debug
+        self.assertEqual("".join(resultado), "aaaaaaa")
+
+    def test_prefijos(self):
+        self.assertEqual(self.instancia.descifrar("incendio", ["in", "incen", "incendio", "dio"]), ["incendio"])
+
+    def test_optima_vs_greedy(self):
+        resultado = self.instancia.descifrar("ababc", ["a", "ab", "abc", "bab", "c"])
+        print("Resultado:", repr(resultado))  # debug
+        self.assertEqual(resultado, ["ab", "abc"])
+
+
+    def test_palabras_duplicadas(self):  # ?
+        self.assertEqual(self.instancia.descifrar("algo", ["a", "l", "g", "o", "a", "l", "g", "o"]),
+                         ["a", "l", "g", "o"])
+
+    def test_anidados(self):
+        resultado = self.instancia.descifrar("perroscongatos", ["gato", "gatos", "con", "scon", "perro"])
+        self.assertEqual("".join(resultado), "perroscongatos")
+
+    def test_gran_diccionario(self):
+        palabras = [f"word{i}" for i in range(100000)] + ["ho", "la"]
+        self.assertEqual(self.instancia.descifrar("hola", palabras), ["ho", "la"])
+
+    def test_largo_texto(self):
+        texto = "a" * 10000
+        palabras = ["a", "aa", "aaa", "aaaa", "aaaaa"]
+        resultado = self.instancia.descifrar(texto, palabras)
+        self.assertEqual("".join(resultado), texto)
+
 if __name__ == "__main__":
     unittest.main()
