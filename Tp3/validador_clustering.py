@@ -1,7 +1,7 @@
-from grafo import *
+from grafo import Grafo
 from collections import deque
 
-def validador_cluster(grafo, clusters, k, C):
+def validador_clustering(grafo, clusters, k, C):
     if k < len(clusters): #O(1)
         return False
     vertices_disjuntos = set()
@@ -25,6 +25,7 @@ def verificar_en_serio(grafo, clusters, C):
             if not es_valido:
                 return False
             verificados.add(v)
+    return True
 
 def bfs_distancias(grafo, inicio, cluster, C): #O(V + E)
     distancias = {inicio: 0}
@@ -48,4 +49,4 @@ def bfs_distancias(grafo, inicio, cluster, C): #O(V + E)
                 visitados_bfs.add(w)
                 cola.append(w)
 
-        return False
+    return False
