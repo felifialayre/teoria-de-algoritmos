@@ -1,0 +1,118 @@
+from collections import deque
+import pulp
+from pulp import LpAffineExpression as Sumatoria
+
+
+
+def clustering_bt(grafo, k):
+    distancias = calcular_distancias(grafo)
+    sol_parcial = [set() for _ in range(k)]
+    return _clustering_bt(grafo, grafo.obtener_vertices(), k, 1,0, distancias,sol_parcial, 0, [], float('inf'))
+    
+def _clustering_bt(grafo, vertices, k, k_actual, actual, distancias, sol_parcial, distancia_parcial, sol_optima, distancia_optima):
+    if actual >= len(grafo):
+        if distancia_parcial < distancia_optima:
+           return sol_parcial.deepcopy(), distancia_parcial
+        return sol_optima, distancia_optima
+    
+    v = vertices[actual]
+    
+    for i in range(k_actual):
+        max_dist_v = calcular_max_dist(v, sol_parcial[i], distancias)
+        if max_dist_v < distancia_optima:
+            sol_parcial[i].add(v)
+            sol_optima, distancia_optima = _clustering_bt(
+                grafo,
+                vertices,
+                k,
+                min(max(k_actual,i+1),k),
+                actual+1,
+                distancias,
+                sol_parcial,
+                max(max_dist_v, distancia_parcial),
+                sol_optima,
+                distancia_optima
+                )
+            sol_parcial[i].remove(v)
+            
+    return sol_optima, distancia_optima
+
+
+def calcular_max_dist(actual, cluster, distancias):
+    maximo = float('inf')
+    for v in cluster:
+        maximo = max(maximo, distancias[actual][v])
+    return maximo
+
+    
+def calcular_distancias(grafo):
+    distancias = {}
+    for v in grafo.obtener_vertices():
+        distancias[v] = calcular_distancia_bfs(grafo, v)
+        
+    return distancias
+        
+def calcular_distancia_bfs(grafo, inicio):
+
+    distancias = {inicio: 0}
+    cola = deque([inicio])
+    visitados_bfs = set(inicio)
+
+    while cola:
+        v = cola.popleft()
+        for w in grafo.adyacentes(v):
+            if w not in visitados_bfs:
+                distancias[w] = distancias[v] + 1
+                visitados_bfs.add(w)
+                cola.append(w)
+    return distancias
+    
+        
+
+def clustering_pl(grafo, k):
+    distancias = calcular_distancias(grafo)
+    vertices = grafo.obtener_vertices()
+    M = float('inf')
+
+    for v in vertices:
+        M = max(M, max(distancias[v].values()))
+
+    #creo modelo a minimizar
+    modelo = pulp.LpProblem("Min Clustering por bajo diametro", pulp.LpMinimize)
+
+    #una variable binaria x vertice x cluster
+    X = {}
+    for v in vertices:
+        for cluster in range(k):
+            X[(v, cluster)] = pulp.LpVariable("X_" + str(v) + str(cluster), cat='Binary')
+
+    # una variable entera x distancia maxima en cluster cluster
+    Y = {}
+    for cluster in range(k):
+        Y[cluster] = pulp.LpVariable("Y_" + str(cluster), cat='Integer')
+
+    Z = pulp.LpVariable("Z", cat='Integer')
+
+    #agrego funcion objetivo
+    modelo += Z
+
+    #una restriccion x vertice
+    for v in vertices:
+        modelo += Sumatoria([X[(v, cluster)] for cluster in range(k)]) == 1
+
+    #una restriccion x distancia entre vertices x cluster
+    for cluster in range(k):
+        modelo += Y[cluster] >= 0
+        modelo += Z >= Y[cluster]
+        for v in vertices:
+            for w in vertices:
+                modelo += Y[cluster] >= distancias[v][w] - (1 - X[(v, cluster)]) * M - (1 - X[(w, cluster)]) * M
+
+    modelo.solve()
+    clusters = [set() for cluster in range(k)]
+    for v in vertices:
+        for cluster in range(k):
+            if X[(v, cluster)] == 1:
+                clusters[cluster].add(v)
+    max_dist = pulp.value(modelo.objective)
+    return clusters, max_dist
