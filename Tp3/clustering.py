@@ -1,7 +1,8 @@
 from collections import deque
 import pulp
 from pulp import LpAffineExpression as Sumatoria
-
+import networkx as nx
+import community as community_louvain
 
 
 def clustering_bt(grafo, k):
@@ -116,3 +117,55 @@ def clustering_pl(grafo, k):
                 clusters[cluster].add(v)
     max_dist = pulp.value(modelo.objective)
     return clusters, max_dist
+
+def louvain(grafo, k):
+    graph = crear_graph(grafo)
+    vertices = graph.nodes
+    particiones = {}
+    for v in vertices:
+        particiones = {v : v}
+    for i in range(graph.number_of_nodes()):
+        particiones[i].add(vertices[i])
+
+    done = False
+    while (not done):
+        particiones = move_nodes(graph, particiones)
+        done = len(particiones) == len(vertices)
+        if not done:
+            graph = aggregateGraph(graph, particiones)
+
+def aggregateGraph(graph, particiones):
+    new_graph = nx.Graph()
+        
+
+
+
+def move_nodes(graph, partitions):
+    has_change = True
+    while (has_change):
+        has_change = False
+        old_modularity = community_louvain.modularity(partitions, graph)
+        for v in graph.nodes:
+            max_delta = 0
+            max_partition = partitions[v]
+            for w in graph.neighbors(v):
+                partitions[v] = partitions[w]
+                new_modularity = community_louvain.modularity(partitions, graph)
+                delta_modularity =  new_modularity - old_modularity
+                if delta_modularity > max_delta:
+                    max_delta = delta_modularity
+                    max_partition = partitions[w]
+            partitions[v] = max_partition
+            old_modularity = max_delta + old_modularity
+            if (max_delta > 0):
+                has_change = True
+    return partitions
+
+def crear_graph(grafo):
+    graph = nx.Graph()
+    graph.add_nodes_from(grafo.obtener_vertices())
+    for v in grafo.obtener_vertices():
+        for w in grafo.adyacentes(v):
+            if not graph.has_edge(w, v):
+                graph.add_edge(v, w)
+    return graph
