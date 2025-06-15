@@ -1,6 +1,6 @@
+import copy
 from collections import deque
 import pulp
-from pulp import LpAffineExpression as Sumatoria
 
 def clustering_bt(grafo, k):
     distancias = calcular_distancias(grafo)
@@ -8,9 +8,9 @@ def clustering_bt(grafo, k):
     return _clustering_bt(grafo, grafo.obtener_vertices(), k, 1,0, distancias,sol_parcial, 0, [], float('inf'))
     
 def _clustering_bt(grafo, vertices, k, k_actual, actual, distancias, sol_parcial, distancia_parcial, sol_optima, distancia_optima):
-    if actual >= len(grafo):
+    if actual >= len(vertices):
         if distancia_parcial < distancia_optima:
-           return sol_parcial.deepcopy(), distancia_parcial
+           return copy.deepcopy(sol_parcial), distancia_parcial
         return sol_optima, distancia_optima
     
     v = vertices[actual]
@@ -23,7 +23,7 @@ def _clustering_bt(grafo, vertices, k, k_actual, actual, distancias, sol_parcial
                 grafo,
                 vertices,
                 k,
-                min(max(k_actual,i+1),k),
+                min(max(k_actual,i+2),k),
                 actual+1,
                 distancias,
                 sol_parcial,
@@ -37,7 +37,7 @@ def _clustering_bt(grafo, vertices, k, k_actual, actual, distancias, sol_parcial
 
 
 def calcular_max_dist(actual, cluster, distancias):
-    maximo = float('inf')
+    maximo = -1
     for v in cluster:
         maximo = max(maximo, distancias[actual][v])
     return maximo
@@ -54,7 +54,7 @@ def calcular_distancia_bfs(grafo, inicio):
 
     distancias = {inicio: 0}
     cola = deque([inicio])
-    visitados_bfs = set(inicio)
+    visitados_bfs = {inicio}
 
     while cola:
         v = cola.popleft()
@@ -70,13 +70,13 @@ def calcular_distancia_bfs(grafo, inicio):
 def clustering_pl(grafo, k):
     distancias = calcular_distancias(grafo)
     vertices = grafo.obtener_vertices()
-    M = float('inf')
+    M = -1
 
     for v in vertices:
         M = max(M, max(distancias[v].values()))
 
     #creo modelo a minimizar
-    modelo = pulp.LpProblem("Min Clustering por bajo diametro", pulp.LpMinimize)
+    modelo = pulp.LpProblem("Min_Clustering_por_bajo_diametro", pulp.LpMinimize)
 
     #una variable binaria x vertice x cluster
     X = {}
@@ -96,7 +96,7 @@ def clustering_pl(grafo, k):
 
     #una restriccion x vertice
     for v in vertices:
-        modelo += Sumatoria([X[(v, cluster)] for cluster in range(k)]) == 1
+        modelo += pulp.lpSum([X[(v, cluster)] for cluster in range(k)]) == 1
 
     #una restriccion x distancia entre vertices x cluster
     for cluster in range(k):
@@ -107,10 +107,10 @@ def clustering_pl(grafo, k):
                 modelo += Y[cluster] >= distancias[v][w] - (1 - X[(v, cluster)]) * M - (1 - X[(w, cluster)]) * M
 
     modelo.solve()
-    clusters = [set() for cluster in range(k)]
+    clusters = [set() for _ in range(k)]
     for v in vertices:
         for cluster in range(k):
-            if X[(v, cluster)] == 1:
+            if pulp.value(X[(v, cluster)]) == 1:
                 clusters[cluster].add(v)
     max_dist = pulp.value(modelo.objective)
     return clusters, max_dist

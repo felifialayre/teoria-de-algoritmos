@@ -1,5 +1,3 @@
-from numpy.ma.testutils import assert_not_equal
-
 from validador_clustering import validador_clustering
 import unittest
 from grafo import Grafo
@@ -10,13 +8,12 @@ class ClusteringTest(unittest.TestCase):
         aristas = []
 
         with open(ruta, "r") as archivo:
-
-            linea = archivo.readline()
-
-            while linea:
-                linea.split(",")
-                aristas.append(linea)
-                linea = archivo.readline()
+            for linea in archivo:
+                linea = linea.strip()
+                partes = linea.split(",")
+                v1 = int(partes[0].strip())
+                v2 = int(partes[1].strip())
+                aristas.append((v1, v2))
 
         return aristas
 
@@ -25,7 +22,7 @@ class ClusteringTest(unittest.TestCase):
         vertices = set()
 
         for arista in aristas:
-            v, w = arista[0], arista[1]
+            v, w = arista
             if v not in vertices:
                 grafo.agregar_vertice(v)
                 vertices.add(v)
@@ -43,13 +40,15 @@ class ClusteringTest(unittest.TestCase):
         aristas= self.leer_archivo(ruta)
         grafo = self.construir_grafo(aristas)
         resultado = clustering_bt(grafo, k)
-        self.assertTrue(validador_clustering(grafo, resultado, k, c))
+        self.assertEqual(c, resultado[1])
+        self.assertTrue(validador_clustering(grafo, resultado[0], k, c))
 
     def correr_test_PL(self, ruta, k, c):
         aristas = self.leer_archivo(ruta)
         grafo = self.construir_grafo(aristas)
         resultado = clustering_pl(grafo, k)
-        self.assertTrue(validador_clustering(grafo, resultado, k, c))
+        self.assertEqual(c, resultado[1])
+        self.assertTrue(validador_clustering(grafo, resultado[0], k, c))
 
 
     def test_10_2_BT(self):

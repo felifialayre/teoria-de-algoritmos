@@ -30,8 +30,8 @@ def verificar_en_serio(grafo, clusters, C):
 def bfs_distancias(grafo, inicio, cluster, C): #O(V + E)
     distancias = {inicio: 0}
     cola = deque([inicio])
-    visitados_bfs = set(inicio)
-    visitados_cluster = set(inicio)
+    visitados_bfs = {inicio}
+    visitados_cluster = {inicio}
 
     while cola:
         v = cola.popleft()
