@@ -106,7 +106,7 @@ def clustering_pl(grafo, k):
             for w in vertices:
                 modelo += Y[cluster] >= distancias[v][w] - (1 - X[(v, cluster)]) * M - (1 - X[(w, cluster)]) * M
 
-    modelo.solve()
+    modelo.solve(pulp.PULP_CBC_CMD(msg=False))
     clusters = [set() for _ in range(k)]
     for v in vertices:
         for cluster in range(k):

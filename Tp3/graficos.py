@@ -57,7 +57,7 @@ def time_algorithm(algorithm, sizes, get_args):
 
 
 def graficar_bt(caso):
-    x = np.linspace(1, 25, 5).astype(int)
+    x = np.linspace(1, 20, 3).astype(int)
 
     # Elegir función de generación de argumentos
     generadores = {
@@ -130,9 +130,9 @@ def graficar_pl(caso):
 
     nombre_archivo = "caso_" + str(caso) + "_PL.png"
     get_args = generadores[caso]
-    results = time_algorithm(clustering_bt, x, get_args)
+    results = time_algorithm(clustering_pl, x, get_args)
 
-    f_e = lambda y, c1, c2: c1 ** y + c2
+    f_e = lambda x, a, b: a * np.exp(b * x)
     c_e = curve_fit(f_e, x, [results[n] for n in x])
 
     ax: plt.Axes
@@ -161,9 +161,9 @@ def graficar_pl(caso):
     plt.close()
 
 def main():
-    for i in range(9):
-        graficar_bt(i)
-        graficar_pl(i)
+    #for i in range(9):
+    graficar_bt(2)
+    #    graficar_pl(i)
 
 
 if __name__ == "__main__":

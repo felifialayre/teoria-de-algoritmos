@@ -1,4 +1,4 @@
-from Tp3.grafo import Grafo
+from grafo import Grafo
 
 # - Grafo completo
 # - Cliques
@@ -16,7 +16,7 @@ K_PROPORCION = 4
 
 class SetGen:
     def generador_cliques(self, grafo, v_central, V):
-        vertices_nuevos = [_ for _ in range(V)]
+        vertices_nuevos = [i for i in range(V)]
 
         for i  in range(V):
             grafo.agregar_vertice(vertices_nuevos[i])
