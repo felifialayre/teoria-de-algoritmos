@@ -16,7 +16,7 @@ K_PROPORCION = 4
 
 class SetGen:
     def generador_cliques(self, grafo, v_central, V):
-        vertices_nuevos = [i for i in range(V)]
+        vertices_nuevos = [i for i in range(len(grafo.obtener_vertices()), len(grafo.obtener_vertices()) + V)]
 
         for i  in range(V):
             grafo.agregar_vertice(vertices_nuevos[i])
@@ -35,8 +35,9 @@ class SetGen:
         tam_clique = (V - 1) // R
         tam_clique_sobrante = (V - 1) % R
 
-        for i in range(R - 1):
-            grafo = self.generador_cliques(grafo, v_central, tam_clique)
+        if tam_clique != 0:
+            for i in range(R - 1):
+                grafo = self.generador_cliques(grafo, v_central, tam_clique)
 
         grafo = self.generador_cliques(grafo, v_central, tam_clique + tam_clique_sobrante)
         return grafo
@@ -69,12 +70,12 @@ class SetGen:
 
     def generar_completo_crece_K(self, N):
         V = V_BASE
-        K = N // K_PROPORCION
+        K = max(N // K_PROPORCION, 1)
         return self.generador_grafo_completo(V), K
 
     def generar_completo_crece_V_K(self, N):
         V = N // V_PROPORCION
-        K = N // K_PROPORCION
+        K = max(N // K_PROPORCION, 1)
         return self.generador_grafo_completo(V), K
 
     def generar_cliques_crece_V(self, N):
@@ -84,12 +85,12 @@ class SetGen:
 
     def generar_cliques_crece_K(self, N):
         V = V_BASE
-        K = N // K_PROPORCION
+        K = max(N // K_PROPORCION, 1)
         return self.generador_R_cliques(V, K), K
 
     def generar_cliques_crece_V_K(self, N):
         V = N // V_PROPORCION
-        K = N // K_PROPORCION
+        K = max(N // K_PROPORCION, 1)
         return self.generador_R_cliques(V, K), K
 
     def generar_lista_crece_V(self, N):
@@ -99,10 +100,10 @@ class SetGen:
 
     def generar_lista_crece_K(self, N):
         V = V_BASE
-        K = N // K_PROPORCION
+        K = max(N // K_PROPORCION, 1)
         return self.generador_lista(V), K
 
     def generar_lista_crece_V_K(self, N):
         V = N // V_PROPORCION
-        K = N // K_PROPORCION
+        K = max(N // K_PROPORCION, 1)
         return self.generador_lista(V), K

@@ -57,7 +57,7 @@ def time_algorithm(algorithm, sizes, get_args):
 
 
 def graficar_bt(caso):
-    x = np.linspace(1, 20, 3).astype(int)
+    x = np.linspace(2, 25, 5).astype(int)
 
     # Elegir función de generación de argumentos
     generadores = {
@@ -109,7 +109,7 @@ def graficar_bt(caso):
     plt.close()
 
 def graficar_pl(caso):
-    x = np.linspace(1, 25, 5).astype(int)
+    x = np.linspace(2, 25, 5).astype(int)
 
     # Elegir función de generación de argumentos
     generadores = {
@@ -161,9 +161,9 @@ def graficar_pl(caso):
     plt.close()
 
 def main():
-    #for i in range(9):
-    graficar_bt(2)
-    #    graficar_pl(i)
+    for i in range(9):
+        graficar_bt(i)
+        graficar_pl(i)
 
 
 if __name__ == "__main__":
