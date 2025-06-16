@@ -12,6 +12,14 @@ def _clustering_bt(grafo, vertices, k, k_actual, actual, distancias, sol_parcial
         if distancia_parcial < distancia_optima:
            return copy.deepcopy(sol_parcial), distancia_parcial
         return sol_optima, distancia_optima
+
+    restantes = len(vertices) - actual
+    clusters_vacios = k - k_actual
+
+    if restantes <= clusters_vacios:
+        for i in range(restantes):
+            sol_parcial[k_actual + i].add(vertices[actual + i])
+        return copy.deepcopy(sol_parcial), distancia_parcial
     
     v = vertices[actual]
     
