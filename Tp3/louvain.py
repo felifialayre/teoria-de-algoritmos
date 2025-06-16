@@ -17,18 +17,16 @@ def louvain(grafo, k):
                 particiones_original[v] = particiones[particion]
             particiones = creacion_particiones(graph)
 
-    cant_cluster = len(graph.nodes)
-    return particiones_original if cant_cluster <= k else aproximacion_louvain(graph_copy, particiones_original, k, cant_cluster)
-
-def aproximacion_louvain(graph , particiones_original, k, cant_cluster):
     clusters = {}
 
     for v, cluster in particiones_original.items():
         if cluster not in clusters:
             clusters[cluster] = set()
         clusters[cluster].add(v)
+    return particiones_original if len(clusters) <= k else aproximacion_louvain(graph_copy, particiones_original, k, clusters)
 
-    while cant_cluster > k:
+def aproximacion_louvain(graph , particiones_original, k, clusters):
+    while len(clusters) > k:
         old_modularity = community_louvain.modularity(particiones_original, graph)
         max_delta = float('-inf')
         max_partition = None
@@ -38,7 +36,7 @@ def aproximacion_louvain(graph , particiones_original, k, cant_cluster):
                 if cluster == cluster2:
                     continue
 
-                particiones_original_copy = particiones_original
+                particiones_original_copy = particiones_original.copy()
                 for v in vertices_2:
                     particiones_original_copy[v] = cluster
                 new_modularity = community_louvain.modularity(particiones_original_copy, graph)
@@ -49,7 +47,8 @@ def aproximacion_louvain(graph , particiones_original, k, cant_cluster):
 
         for v in clusters[max_partition[1]]:
             particiones_original[v] = max_partition[0]
-        cant_cluster -= 1
+        clusters[max_partition[0]] = clusters[max_partition[0]] | clusters[max_partition[1]]
+        del clusters[max_partition[1]]
 
     return particiones_original
 

@@ -74,11 +74,11 @@ def resultados_louvain():
 
     for grafo, k in datos_tests:
         resultado = louvain(grafo, k)
-        resultados_tests.append(calcular_C(grafo, resultado[2]))
+        resultados_tests.append(calcular_C(grafo, resultado))
 
     for grafo, k in datos_generadores:
         resultado = louvain(grafo, k)
-        resultados_generadores.append(calcular_C(grafo, resultado[2]))
+        resultados_generadores.append(calcular_C(grafo, resultado))
 
     with open("resultados/louvain.txt", "w") as archivo:
         archivo.write("Resultados tests\n\n")
