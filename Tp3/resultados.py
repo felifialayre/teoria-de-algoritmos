@@ -7,6 +7,7 @@ from louvain import louvain
 from clustering import calcular_distancias
 from clustering import calcular_max_dist
 from validador_clustering import validador_clustering
+from clustering import clustering_greedy
 
 def generar_datos_tests():
     rutas = [
@@ -94,6 +95,31 @@ def resultados_louvain():
         for C in resultados_generadores:
             archivo.write(str(C) + "\n")
 
+def resultados_greedy():
+    datos_tests = generar_datos_tests()
+    resultados_tests = []
+    datos_generadores = generar_datos_generadores()
+    resultados_generadores = []
+
+    for grafo, k in datos_tests:
+        resultado = clustering_greedy(grafo, k)
+        resultados_tests.append(resultado[1])
+
+    for grafo, k in datos_generadores:
+        resultado = clustering_greedy(grafo, k)
+        resultados_generadores.append(resultado[1])
+
+    with open("resultados/greedy.txt", "w") as archivo:
+        archivo.write("Resultados tests\n\n")
+
+        for C in resultados_tests:
+            archivo.write(str(C) + "\n")
+
+        archivo.write("\nResultados generadores\n\n")
+
+        for C in resultados_generadores:
+            archivo.write(str(C) + "\n")
+
 def calcular_C(grafo, clusters):
     C = 0
     distancias = calcular_distancias(grafo)
@@ -146,12 +172,40 @@ def calcular_k_aprox_louvain():
 
     return max_k
 
+def calcular_k_aprox_greedy():
+    with open("resultados/greedy.txt", "r") as ar_greedy:
+        with open("resultados/optimos.txt", "r") as ar_optimos:
+            lineas_greedy = ar_greedy.readlines()
+            lineas_optimos = ar_optimos.readlines()
+            max_k = -1
+
+            for i in range(2, 15):
+                resul_opt = int(lineas_optimos[i])
+
+                if resul_opt == 0:
+                    continue
+                k = int(lineas_greedy[i]) / resul_opt
+                max_k = max(max_k, k)
+
+            for i in range(18, 363):
+                resul_opt = int(lineas_optimos[i])
+
+                if resul_opt == 0:
+                    continue
+                k = int(lineas_greedy[i]) / resul_opt
+                max_k = max(max_k, k)
+
+    return max_k
+
 def main():
     resultados_optimos()
     resultados_louvain()
+    resultados_greedy()
     k_louvain = calcular_k_aprox_louvain()
+    k_greedy = calcular_k_aprox_greedy()
     with open("resultados/aproximaciones.txt", "w") as archivo:
         archivo.write("Tasa louvain: " + str(k_louvain) + "\n")
+        archivo.write("Tasa greedy: " + str(k_greedy) + "\n")
 
 if __name__ == "__main__":
     main()
@@ -185,4 +239,26 @@ class ResultadosTests(unittest.TestCase):
             C = calcular_C(grafo, clusters)
             self.assertTrue(validador_clustering(grafo, clusters.values(), k, C))
 
+    def test_greedy(self):
+        with open("resultados/greedy.txt", "r") as ar_greedy:
+            with open("resultados/optimos.txt", "r") as ar_optimos:
+                lineas_greedy = ar_greedy.readlines()
+                lineas_optimos = ar_optimos.readlines()
 
+                for i in range(2, 15):
+                    self.assertGreaterEqual(int(lineas_greedy[i]), int(lineas_optimos[i]))
+
+                for i in range(18, 363):
+                    self.assertGreaterEqual(int(lineas_greedy[i]), int(lineas_optimos[i]))
+
+    def test_resultados_greedy(self):
+        datos_tests = generar_datos_tests()
+        datos_generadores = generar_datos_generadores()
+
+        for grafo, k in datos_tests:
+            resultado = clustering_greedy(grafo, k)
+            self.assertTrue(validador_clustering(grafo, resultado[0], k, resultado[1]))
+
+        for grafo, k in datos_generadores:
+            resultado = clustering_greedy(grafo, k)
+            self.assertTrue(validador_clustering(grafo, resultado[0], k, resultado[1]))

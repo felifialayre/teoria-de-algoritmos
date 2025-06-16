@@ -115,4 +115,23 @@ def clustering_pl(grafo, k):
     max_dist = pulp.value(modelo.objective)
     return clusters, max_dist
 
+def clustering_greedy(grafo, k):
+    clusters = [set() for _ in range(k)]
+    vertices = grafo.obtener_vertices()
+    distancias = calcular_distancias(grafo)
+    max_dist = 0
 
+    for v in vertices:
+        dist_min = float('inf')
+        min_cluster = -1
+
+        for i in range(k):
+            dist = calcular_max_dist(v, clusters[i], distancias)
+            if dist < dist_min:
+                dist_min = dist
+                min_cluster = i
+
+        clusters[min_cluster].add(v)
+        max_dist = max(max_dist, dist_min)
+
+    return clusters, max_dist

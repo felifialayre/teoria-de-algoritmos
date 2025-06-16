@@ -1,1 +1,2 @@
 Tasa louvain: 2.0
+Tasa greedy: 5.0
