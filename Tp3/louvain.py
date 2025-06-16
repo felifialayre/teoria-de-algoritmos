@@ -1,9 +1,9 @@
 import networkx as nx
-import community as community_louvain
+import community.community_louvain as community_louvain
 
 def louvain(grafo, k):
     graph = crear_graph(grafo)
-    particiones = creacion_particiones(grafo)
+    particiones = creacion_particiones(graph)
     particiones_original = particiones
     done = False
     while not done:
@@ -20,15 +20,13 @@ def louvain(grafo, k):
                     particiones_original[v] = particiones[particion]
                 particiones = creacion_particiones(graph)
 
-    return graph, particiones
+    return graph, particiones, particiones_original
 
 def creacion_particiones(graph):
     particiones = {}
     vertices = graph.nodes
     for v in vertices:
-        particiones = {v: v}
-    for i in range(graph.number_of_nodes()):
-        particiones[i].add(vertices[i])
+        particiones[v] = v
     return particiones
 
 def aggregate_graph(graph, particiones):

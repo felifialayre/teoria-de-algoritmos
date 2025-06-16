@@ -37,7 +37,7 @@ def _clustering_bt(grafo, vertices, k, k_actual, actual, distancias, sol_parcial
 
 
 def calcular_max_dist(actual, cluster, distancias):
-    maximo = -1
+    maximo = 0
     for v in cluster:
         maximo = max(maximo, distancias[actual][v])
     return maximo
