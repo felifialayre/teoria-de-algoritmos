@@ -6,6 +6,7 @@ from clustering import clustering_bt
 from louvain import louvain
 from clustering import calcular_distancias
 from clustering import calcular_max_dist
+from validador_clustering import validador_clustering
 
 def generar_datos_tests():
     rutas = [
@@ -74,11 +75,13 @@ def resultados_louvain():
 
     for grafo, k in datos_tests:
         resultado = louvain(grafo, k)
-        resultados_tests.append(calcular_C(grafo, resultado))
+        clusters = crear_clusters(resultado)
+        resultados_tests.append(calcular_C(grafo, clusters))
 
     for grafo, k in datos_generadores:
         resultado = louvain(grafo, k)
-        resultados_generadores.append(calcular_C(grafo, resultado))
+        clusters = crear_clusters(resultado)
+        resultados_generadores.append(calcular_C(grafo, clusters))
 
     with open("resultados/louvain.txt", "w") as archivo:
         archivo.write("Resultados tests\n\n")
@@ -91,14 +94,7 @@ def resultados_louvain():
         for C in resultados_generadores:
             archivo.write(str(C) + "\n")
 
-def calcular_C(grafo, particiones):
-    clusters = {}
-
-    for v, cluster in particiones.items():
-        if cluster not in clusters:
-            clusters[cluster] = set()
-        clusters[cluster].add(v)
-
+def calcular_C(grafo, clusters):
     C = 0
     distancias = calcular_distancias(grafo)
 
@@ -106,6 +102,16 @@ def calcular_C(grafo, particiones):
         C = max(C, calcular_max_dist_cluster(cluster, distancias))
 
     return C
+
+def crear_clusters(particiones):
+    clusters = {}
+
+    for v, cluster in particiones.items():
+        if cluster not in clusters:
+            clusters[cluster] = set()
+        clusters[cluster].add(v)
+
+    return clusters
 
 def calcular_max_dist_cluster(cluster, distancias):
     max_dist = 0
@@ -115,9 +121,37 @@ def calcular_max_dist_cluster(cluster, distancias):
 
     return max_dist
 
+def calcular_k_aprox_louvain():
+    with open("resultados/louvain.txt", "r") as ar_louvain:
+        with open("resultados/optimos.txt", "r") as ar_optimos:
+            lineas_louvain = ar_louvain.readlines()
+            lineas_optimos = ar_optimos.readlines()
+            max_k = -1
+
+            for i in range(2, 15):
+                resul_opt = int(lineas_optimos[i])
+
+                if resul_opt == 0:
+                    continue
+                k = int(lineas_louvain[i]) / resul_opt
+                max_k = max(max_k, k)
+
+            for i in range(18, 363):
+                resul_opt = int(lineas_optimos[i])
+
+                if resul_opt == 0:
+                    continue
+                k = int(lineas_louvain[i]) / resul_opt
+                max_k = max(max_k, k)
+
+    return max_k
+
 def main():
-    #resultados_optimos()
+    resultados_optimos()
     resultados_louvain()
+    k_louvain = calcular_k_aprox_louvain()
+    with open("resultados/aproximaciones.txt", "w") as archivo:
+        archivo.write("Tasa louvain: " + str(k_louvain) + "\n")
 
 if __name__ == "__main__":
     main()
@@ -134,5 +168,21 @@ class ResultadosTests(unittest.TestCase):
 
                 for i in range(18, 363):
                     self.assertGreaterEqual(int(lineas_louvain[i]), int(lineas_optimos[i]))
+
+    def test_resultados_louvain(self):
+        datos_tests = generar_datos_tests()
+        datos_generadores = generar_datos_generadores()
+
+        for grafo, k in datos_tests:
+            resultado = louvain(grafo, k)
+            clusters = crear_clusters(resultado)
+            C = calcular_C(grafo, clusters)
+            self.assertTrue(validador_clustering(grafo, clusters.values(), k, C))
+
+        for grafo, k in datos_generadores:
+            resultado = louvain(grafo, k)
+            clusters = crear_clusters(resultado)
+            C = calcular_C(grafo, clusters)
+            self.assertTrue(validador_clustering(grafo, clusters.values(), k, C))
 
 
