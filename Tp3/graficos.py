@@ -80,8 +80,8 @@ def graficar_bt(caso):
     get_args = generadores[caso]
     results = time_algorithm(clustering_bt, x, get_args)
 
-    f_e = lambda y, c1, c2: c1 ** y + c2
-    c_e = curve_fit(f_e, x, [results[n] for n in x])
+    f_e = lambda x, a, b: a * np.exp(b * x)
+    c_e = curve_fit(f_e, x, [results[n] for n in x], maxfev=10000)
 
     ax: plt.Axes
     fig, ax = plt.subplots()
